@@ -1,0 +1,224 @@
+spring:
+  application:
+    name: mail-listener
+
+mail:
+  monitor:
+    enabled: true
+    password: C.
+    preview-length: 240
+    imap:
+      host: mail.csc-csc.cc
+      port: 993
+      connection-timeout: 10s
+      read-timeout: 30s
+      write-timeout: 30s
+      reconnect-delay: 10s
+    smtp:
+      host: mail.csc-csc.cc
+      port: 465
+    accounts:
+      - username: x1@csc-csc.cc
+      - username: x2@csc-csc.cc
+      - username: x3@csc-csc.cc
+      - username: x4@csc-csc.cc
+      - username: x5@csc-csc.cc
+      - username: x6@csc-csc.cc
+      - username: x7@csc-csc.cc
+      - username: x8@csc-csc.cc
+      - username: x9@csc-csc.cc
+      - username: x10@csc-csc.cc
+      - username: x11@csc-csc.cc
+      - username: x12@csc-csc.cc
+      - username: x13@csc-csc.cc
+      - username: x14@csc-csc.cc
+      - username: x15@csc-csc.cc
+      - username: x16@csc-csc.cc
+      - username: x17@csc-csc.cc
+      - username: x18@csc-csc.cc
+      - username: x19@csc-csc.cc
+      - username: x20@csc-csc.cc
+      - username: x21@csc-csc.cc
+      - username: x22@csc-csc.cc
+      - username: x23@csc-csc.cc
+      - username: x24@csc-csc.cc
+      - username: x25@csc-csc.cc
+      - username: x26@csc-csc.cc
+      - username: x27@csc-csc.cc
+      - username: x28@csc-csc.cc
+      - username: x29@csc-csc.cc
+      - username: x30@csc-csc.cc
+      - username: x31@csc-csc.cc
+      - username: x32@csc-csc.cc
+      - username: x33@csc-csc.cc
+      - username: x34@csc-csc.cc
+      - username: x35@csc-csc.cc
+      - username: x36@csc-csc.cc
+      - username: x37@csc-csc.cc
+      - username: x38@csc-csc.cc
+      - username: x39@csc-csc.cc
+      - username: x40@csc-csc.cc
+      - username: x41@csc-csc.cc
+      - username: x42@csc-csc.cc
+      - username: x43@csc-csc.cc
+      - username: x44@csc-csc.cc
+      - username: x45@csc-csc.cc
+      - username: x46@csc-csc.cc
+      - username: x47@csc-csc.cc
+      - username: x48@csc-csc.cc
+      - username: x49@csc-csc.cc
+      - username: x50@csc-csc.cc
+      - username: x51@csc-csc.cc
+      - username: x52@csc-csc.cc
+      - username: x53@csc-csc.cc
+      - username: x54@csc-csc.cc
+      - username: x55@csc-csc.cc
+      - username: x56@csc-csc.cc
+      - username: x57@csc-csc.cc
+      - username: x58@csc-csc.cc
+      - username: x59@csc-csc.cc
+      - username: x60@csc-csc.cc
+      - username: x61@csc-csc.cc
+      - username: x62@csc-csc.cc
+      - username: x63@csc-csc.cc
+      - username: x64@csc-csc.cc
+      - username: x65@csc-csc.cc
+      - username: x66@csc-csc.cc
+      - username: x67@csc-csc.cc
+      - username: x68@csc-csc.cc
+      - username: x69@csc-csc.cc
+      - username: x70@csc-csc.cc
+      - username: x71@csc-csc.cc
+      - username: x72@csc-csc.cc
+      - username: x73@csc-csc.cc
+      - username: x74@csc-csc.cc
+      - username: x75@csc-csc.cc
+      - username: x76@csc-csc.cc
+      - username: x77@csc-csc.cc
+      - username: x78@csc-csc.cc
+      - username: x79@csc-csc.cc
+      - username: x80@csc-csc.cc
+      - username: x81@csc-csc.cc
+      - username: x82@csc-csc.cc
+      - username: x83@csc-csc.cc
+      - username: x84@csc-csc.cc
+      - username: x85@csc-csc.cc
+      - username: x86@csc-csc.cc
+      - username: x87@csc-csc.cc
+      - username: x88@csc-csc.cc
+      - username: x89@csc-csc.cc
+      - username: x90@csc-csc.cc
+      - username: x91@csc-csc.cc
+      - username: x92@csc-csc.cc
+      - username: x93@csc-csc.cc
+      - username: x94@csc-csc.cc
+      - username: x95@csc-csc.cc
+      - username: x96@csc-csc.cc
+      - username: x97@csc-csc.cc
+      - username: x98@csc-csc.cc
+      - username: x99@csc-csc.cc
+      - username: x100@csc-csc.cc
+      - username: x101@csc-csc.cc
+      - username: x102@csc-csc.cc
+      - username: x103@csc-csc.cc
+      - username: x104@csc-csc.cc
+      - username: x105@csc-csc.cc
+      - username: x106@csc-csc.cc
+      - username: x107@csc-csc.cc
+      - username: x108@csc-csc.cc
+      - username: x109@csc-csc.cc
+      - username: x110@csc-csc.cc
+      - username: x111@csc-csc.cc
+      - username: x112@csc-csc.cc
+      - username: x113@csc-csc.cc
+      - username: x114@csc-csc.cc
+      - username: x115@csc-csc.cc
+      - username: x116@csc-csc.cc
+      - username: x117@csc-csc.cc
+      - username: x118@csc-csc.cc
+      - username: x119@csc-csc.cc
+      - username: x120@csc-csc.cc
+      - username: x121@csc-csc.cc
+      - username: x122@csc-csc.cc
+      - username: x123@csc-csc.cc
+      - username: x124@csc-csc.cc
+      - username: x125@csc-csc.cc
+      - username: x126@csc-csc.cc
+      - username: x127@csc-csc.cc
+      - username: x128@csc-csc.cc
+      - username: x129@csc-csc.cc
+      - username: x130@csc-csc.cc
+      - username: x131@csc-csc.cc
+      - username: x132@csc-csc.cc
+      - username: x133@csc-csc.cc
+      - username: x134@csc-csc.cc
+      - username: x135@csc-csc.cc
+      - username: x136@csc-csc.cc
+      - username: x137@csc-csc.cc
+      - username: x138@csc-csc.cc
+      - username: x139@csc-csc.cc
+      - username: x140@csc-csc.cc
+      - username: x141@csc-csc.cc
+      - username: x142@csc-csc.cc
+      - username: x143@csc-csc.cc
+      - username: x144@csc-csc.cc
+      - username: x145@csc-csc.cc
+      - username: x146@csc-csc.cc
+      - username: x147@csc-csc.cc
+      - username: x148@csc-csc.cc
+      - username: x149@csc-csc.cc
+      - username: x150@csc-csc.cc
+      - username: x151@csc-csc.cc
+      - username: x152@csc-csc.cc
+      - username: x153@csc-csc.cc
+      - username: x154@csc-csc.cc
+      - username: x155@csc-csc.cc
+      - username: x156@csc-csc.cc
+      - username: x157@csc-csc.cc
+      - username: x158@csc-csc.cc
+      - username: x159@csc-csc.cc
+      - username: x160@csc-csc.cc
+      - username: x161@csc-csc.cc
+      - username: x162@csc-csc.cc
+      - username: x163@csc-csc.cc
+      - username: x164@csc-csc.cc
+      - username: x165@csc-csc.cc
+      - username: x166@csc-csc.cc
+      - username: x167@csc-csc.cc
+      - username: x168@csc-csc.cc
+      - username: x169@csc-csc.cc
+      - username: x170@csc-csc.cc
+      - username: x171@csc-csc.cc
+      - username: x172@csc-csc.cc
+      - username: x173@csc-csc.cc
+      - username: x174@csc-csc.cc
+      - username: x175@csc-csc.cc
+      - username: x176@csc-csc.cc
+      - username: x177@csc-csc.cc
+      - username: x178@csc-csc.cc
+      - username: x179@csc-csc.cc
+      - username: x180@csc-csc.cc
+      - username: x181@csc-csc.cc
+      - username: x182@csc-csc.cc
+      - username: x183@csc-csc.cc
+      - username: x184@csc-csc.cc
+      - username: x185@csc-csc.cc
+      - username: x186@csc-csc.cc
+      - username: x187@csc-csc.cc
+      - username: x188@csc-csc.cc
+      - username: x189@csc-csc.cc
+      - username: x190@csc-csc.cc
+      - username: x191@csc-csc.cc
+      - username: x192@csc-csc.cc
+      - username: x193@csc-csc.cc
+      - username: x194@csc-csc.cc
+      - username: x195@csc-csc.cc
+      - username: x196@csc-csc.cc
+      - username: x197@csc-csc.cc
+      - username: x198@csc-csc.cc
+      - username: x199@csc-csc.cc
+      - username: x200@csc-csc.cc
+
+logging:
+  level:
+    cc.csc.mail: INFO

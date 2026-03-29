@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recent Mail Stream</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-light: #818CF8;
+            --primary-soft: #C7D2FE;
+            --accent: #EA580C;
+            --accent-light: #FB923C;
+            --accent-soft: #FED7AA;
+            --success: #10B981;
+            --success-soft: #A7F3D0;
+            --bg: #EEF2FF;
+            --bg-warm: #FFF7ED;
+            --card: #FFFFFF;
+            --text: #1E1B4B;
+            --muted: #64748B;
+            --border: #C7D2FE;
+            --destructive: #DC2626;
+
+            /* Claymorphism tokens */
+            --radius-outer: 32px;
+            --radius-card: 24px;
+            --radius-button: 16px;
+            --radius-pill: 999px;
+            --border-width: 3px;
+            --shadow-clay: 6px 6px 12px rgba(79, 70, 229, 0.15), -3px -3px 10px rgba(255, 255, 255, 0.8);
+            --shadow-clay-sm: 4px 4px 8px rgba(79, 70, 229, 0.12), -2px -2px 6px rgba(255, 255, 255, 0.7);
+            --shadow-clay-inset: inset 2px 2px 5px rgba(79, 70, 229, 0.1), inset -2px -2px 5px rgba(255, 255, 255, 0.7);
+            --shadow-clay-pressed: inset 3px 3px 8px rgba(79, 70, 229, 0.18), inset -2px -2px 6px rgba(255, 255, 255, 0.5);
+
+            --font-heading: "Fredoka", "PingFang SC", "Noto Sans SC", sans-serif;
+            --font-body: "Nunito", "PingFang SC", "Noto Sans SC", sans-serif;
+            --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100dvh;
+            font-family: var(--font-body);
+            color: var(--text);
+            background: var(--bg);
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(129, 140, 248, 0.25) 0%, transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(234, 88, 12, 0.12) 0%, transparent 35%),
+                radial-gradient(circle at 50% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 40%);
+        }
+
+        /* Floating decorative blobs */
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: blobDrift 12s ease-in-out infinite alternate;
+        }
+
+        body::before {
+            width: 300px;
+            height: 300px;
+            top: -80px;
+            right: -60px;
+            background: radial-gradient(circle, rgba(129, 140, 248, 0.18), transparent 70%);
+        }
+
+        body::after {
+            width: 250px;
+            height: 250px;
+            bottom: -40px;
+            left: -50px;
+            background: radial-gradient(circle, rgba(234, 88, 12, 0.12), transparent 70%);
+            animation-delay: -6s;
+        }
+
+        .shell {
+            position: relative;
+            z-index: 1;
+            width: min(1400px, calc(100vw - 32px));
+            margin: 28px auto;
+            padding: 32px;
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius-outer);
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(16px);
+            box-shadow: var(--shadow-clay);
+        }
+
+        /* ── Hero ── */
+        .hero {
+            display: grid;
+            gap: 16px;
+            padding-bottom: 28px;
+            border-bottom: var(--border-width) solid var(--border);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            width: fit-content;
+            padding: 8px 16px;
+            border-radius: var(--radius-pill);
+            border: 2px solid var(--primary-soft);
+            background: rgba(238, 242, 255, 0.85);
+            color: var(--primary);
+            font-family: var(--font-heading);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            box-shadow: var(--shadow-clay-sm);
+        }
+
+        h1 {
+            margin: 0;
+            font-family: var(--font-heading);
+            font-size: clamp(2.2rem, 4vw, 3.6rem);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            color: var(--text);
+        }
+
+        h1 .accent-dot {
+            color: var(--accent);
+        }
+
+        .hero-copy {
+            max-width: 720px;
+            color: var(--muted);
+            font-size: 1rem;
+            line-height: 1.75;
+        }
+
+        /* ── Stats badges ── */
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: var(--radius-button);
+            border: 2px solid var(--border);
+            background: var(--card);
+            color: var(--muted);
+            font-size: 0.88rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-clay-sm);
+            transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+        }
+
+        .badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 8px 8px 16px rgba(79, 70, 229, 0.15), -3px -3px 10px rgba(255, 255, 255, 0.9);
+        }
+
+        .badge strong {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .badge--live {
+            border-color: var(--success-soft);
+            background: linear-gradient(135deg, rgba(167, 243, 208, 0.3), rgba(255, 255, 255, 0.9));
+        }
+
+        .pulse {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+            animation: pulse 2.4s infinite;
+        }
+
+        /* ── Mail list ── */
+        .list {
+            display: grid;
+            gap: 18px;
+            margin-top: 28px;
+        }
+
+        /* ── Mail card ── */
+        .mail-card,
+        .empty-state {
+            position: relative;
+            overflow: hidden;
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius-card);
+            background: var(--card);
+            box-shadow: var(--shadow-clay);
+        }
+
+        .mail-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 18px;
+            padding: 24px;
+            animation: cardIn 420ms ease both;
+            transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+        }
+
+        .mail-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 10px 10px 20px rgba(79, 70, 229, 0.16), -4px -4px 12px rgba(255, 255, 255, 0.85);
+        }
+
+        /* Left accent bar — gradient stripe */
+        .mail-card::after,
+        .empty-state::after {
+            content: "";
+            position: absolute;
+            inset: 8px auto 8px 0;
+            width: 6px;
+            border-radius: 0 4px 4px 0;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--accent) 50%, var(--success) 100%);
+        }
+
+        .mail-main {
+            display: grid;
+            gap: 14px;
+            min-width: 0;
+            padding-left: 8px;
+        }
+
+        .mail-topline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .mail-account {
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            border: 2px solid var(--primary-soft);
+            background: linear-gradient(135deg, rgba(238, 242, 255, 0.9), rgba(199, 210, 254, 0.5));
+            color: var(--primary);
+            font-family: var(--font-heading);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            box-shadow: var(--shadow-clay-sm);
+        }
+
+        .mail-from {
+            min-width: 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mail-subject {
+            margin: 0;
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 700;
+            line-height: 1.4;
+            color: var(--text);
+        }
+
+        .mail-preview {
+            padding: 14px 16px;
+            border: 2px solid var(--accent-soft);
+            border-radius: var(--radius-button);
+            background: linear-gradient(135deg, rgba(255, 247, 237, 0.7), rgba(254, 215, 170, 0.2));
+            color: var(--muted);
+            line-height: 1.72;
+            word-break: break-word;
+            box-shadow: var(--shadow-clay-inset);
+        }
+
+        .mail-preview-label {
+            display: inline-block;
+            margin-bottom: 6px;
+            color: var(--accent);
+            font-family: var(--font-heading);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        /* ── Polling controls ── */
+        .poll-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        .poll-btn {
+            appearance: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-button);
+            background: var(--card);
+            color: var(--muted);
+            font-family: var(--font-heading);
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow-clay-sm);
+            transition: transform 200ms ease-out, box-shadow 200ms ease-out, background-color 200ms ease-out, border-color 200ms ease-out, color 200ms ease-out;
+        }
+
+        .poll-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 8px 8px 16px rgba(79, 70, 229, 0.14), -3px -3px 10px rgba(255, 255, 255, 0.9);
+        }
+
+        .poll-btn:active {
+            transform: translateY(0) scale(0.97);
+            box-shadow: var(--shadow-clay-pressed);
+        }
+
+        .poll-btn:focus-visible {
+            outline: 3px solid var(--primary-light);
+            outline-offset: 3px;
+        }
+
+        .poll-btn[aria-pressed="true"] {
+            border-color: var(--primary-soft);
+            background: linear-gradient(135deg, rgba(238, 242, 255, 0.9), rgba(199, 210, 254, 0.4));
+            color: var(--primary);
+        }
+
+        .poll-btn svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .poll-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .poll-status--on {
+            color: var(--success);
+        }
+
+        .poll-status--off {
+            color: var(--destructive);
+        }
+
+        /* ── Actions row ── */
+        .mail-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .mail-body-kind {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            border: 2px solid var(--success-soft);
+            background: linear-gradient(135deg, rgba(167, 243, 208, 0.25), rgba(255, 255, 255, 0.8));
+            color: var(--success);
+            font-family: var(--font-heading);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            box-shadow: var(--shadow-clay-sm);
+        }
+
+        .mail-body-toggle {
+            appearance: none;
+            border: 2px solid var(--primary-soft);
+            border-radius: var(--radius-button);
+            padding: 10px 18px;
+            background: var(--card);
+            color: var(--primary);
+            font-family: var(--font-heading);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow-clay-sm);
+            transition: transform 200ms ease-out, box-shadow 200ms ease-out, background-color 200ms ease-out;
+        }
+
+        .mail-body-toggle:hover {
+            transform: translateY(-2px);
+            background: rgba(238, 242, 255, 0.6);
+            box-shadow: 8px 8px 16px rgba(79, 70, 229, 0.14), -3px -3px 10px rgba(255, 255, 255, 0.9);
+        }
+
+        .mail-body-toggle:active {
+            transform: translateY(0) scale(0.97);
+            box-shadow: var(--shadow-clay-pressed);
+        }
+
+        .mail-body-toggle:focus-visible {
+            outline: 3px solid var(--primary-light);
+            outline-offset: 3px;
+        }
+
+        /* ── Copy button ── */
+        .mail-copy-btn {
+            appearance: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border: 2px solid var(--accent-soft);
+            border-radius: var(--radius-button);
+            background: linear-gradient(135deg, rgba(255, 247, 237, 0.8), rgba(254, 215, 170, 0.3));
+            color: var(--accent);
+            font-family: var(--font-heading);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow-clay-sm);
+            transition: transform 200ms ease-out, box-shadow 200ms ease-out, background-color 200ms ease-out;
+        }
+
+        .mail-copy-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, rgba(255, 247, 237, 1), rgba(254, 215, 170, 0.5));
+            box-shadow: 8px 8px 16px rgba(234, 88, 12, 0.12), -3px -3px 10px rgba(255, 255, 255, 0.9);
+        }
+
+        .mail-copy-btn:active {
+            transform: translateY(0) scale(0.97);
+            box-shadow: var(--shadow-clay-pressed);
+        }
+
+        .mail-copy-btn:focus-visible {
+            outline: 3px solid var(--accent-light);
+            outline-offset: 3px;
+        }
+
+        .mail-copy-btn svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .mail-copy-btn--ok {
+            border-color: var(--success-soft);
+            background: linear-gradient(135deg, rgba(167, 243, 208, 0.3), rgba(255, 255, 255, 0.9));
+            color: var(--success);
+        }
+
+        /* ── Body panel ── */
+        .mail-body-panel[hidden] {
+            display: none;
+        }
+
+        .mail-body-surface {
+            border: 2px solid var(--border);
+            border-radius: var(--radius-button);
+            background: rgba(238, 242, 255, 0.35);
+            padding: 18px;
+            box-shadow: var(--shadow-clay-inset);
+        }
+
+        .mail-body-text {
+            color: var(--text);
+            white-space: pre-wrap;
+            line-height: 1.72;
+            word-break: break-word;
+        }
+
+        .mail-body-frame {
+            display: block;
+            width: 100%;
+            min-height: 220px;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+        }
+
+        /* ── Time chip ── */
+        .mail-time {
+            align-self: start;
+            padding: 10px 14px;
+            border-radius: var(--radius-button);
+            border: 2px solid var(--border);
+            background: var(--card);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            color: var(--text);
+            white-space: nowrap;
+            box-shadow: var(--shadow-clay-sm);
+        }
+
+        /* ── Empty state ── */
+        .empty-state {
+            padding: 42px 32px 42px 38px;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            margin-bottom: 18px;
+            border-radius: 50%;
+            border: 3px solid var(--primary-soft);
+            background: linear-gradient(135deg, rgba(238, 242, 255, 0.9), rgba(199, 210, 254, 0.4));
+            box-shadow: var(--shadow-clay);
+        }
+
+        .empty-state-icon svg {
+            width: 36px;
+            height: 36px;
+            color: var(--primary);
+        }
+
+        .empty-state h2 {
+            margin: 0 0 12px;
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .empty-state p {
+            margin: 0 auto;
+            max-width: 520px;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+
+        /* ── Animations ── */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+            70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        @keyframes cardIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes blobDrift {
+            from { transform: translate(0, 0) scale(1); }
+            to { transform: translate(20px, -15px) scale(1.08); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 720px) {
+            .shell {
+                width: calc(100vw - 20px);
+                margin: 10px auto;
+                padding: 20px;
+                border-radius: var(--radius-card);
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .mail-card {
+                grid-template-columns: 1fr;
+            }
+
+            .mail-time {
+                justify-self: start;
+            }
+
+            .meta {
+                gap: 8px;
+            }
+
+            .badge {
+                padding: 8px 12px;
+                font-size: 0.82rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="shell">
+    <section class="hero">
+        <span class="eyebrow">Unified Mail Stream</span>
+        <h1>新邮件统一看板<span class="accent-dot">.</span></h1>
+        <p class="hero-copy">
+            这个页面只展示服务启动后监听到的新邮件，支持按原始 HTML 结构展开查看正文，并保留纯文本摘要用于快速浏览。
+        </p>
+        <div class="meta">
+            <div class="badge badge--live"><span class="pulse" id="poll-pulse"></span><strong>自动刷新</strong><span id="poll-interval-label">每 5 秒同步一次</span></div>
+            <div class="badge"><strong>展示范围</strong>固定最近 20 封</div>
+            <div class="badge"><strong>正文查看</strong>支持展开/收起</div>
+            <div class="badge"><strong>最后更新</strong><span id="last-updated">尚未加载</span></div>
+        </div>
+        <div class="poll-controls">
+            <button type="button" class="poll-btn" id="poll-5s" aria-pressed="true" title="每 5 秒轮询一次">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                5 秒轮询
+            </button>
+            <button type="button" class="poll-btn" id="poll-10s" aria-pressed="false" title="每 10 秒轮询一次">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                10 秒轮询
+            </button>
+            <button type="button" class="poll-btn" id="poll-off" aria-pressed="false" title="关闭自动轮询">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                暂停
+            </button>
+            <span class="poll-status poll-status--on" id="poll-status">轮询中</span>
+        </div>
+    </section>
+    <section id="mail-list" class="list" aria-live="polite"></section>
+</main>
+<script>
+    const mailList = document.getElementById("mail-list");
+    const lastUpdated = document.getElementById("last-updated");
+    const expandedMailKeys = new Set();
+
+    function escapeHtml(value) {
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function formatTime(value) {
+        if (!value) {
+            return "-";
+        }
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+        return new Intl.DateTimeFormat("zh-CN", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false
+        }).format(date);
+    }
+
+    function mailKey(item) {
+        return [
+            item.account || "",
+            item.from || "",
+            item.subject || "",
+            item.receivedAt || ""
+        ].join("::");
+    }
+
+    function normalizedBody(item) {
+        return String(item.body || "").trim();
+    }
+
+    function hasHtmlBody(item) {
+        return item.bodyType === "html" && String(item.sanitizedHtml || "").trim().length > 0;
+    }
+
+    function hasBody(item) {
+        return hasHtmlBody(item) || normalizedBody(item).length > 0;
+    }
+
+    function bodyKindLabel(item) {
+        return hasHtmlBody(item) ? "HTML 正文" : "文本正文";
+    }
+
+    function toggleLabel(item, expanded) {
+        if (expanded) {
+            return "收起正文";
+        }
+        return hasHtmlBody(item) ? "展开 HTML 正文" : "展开正文";
+    }
+
+    function buildFrameDocument(sanitizedHtml) {
+        return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: cid: http: https:; media-src data: http: https:; style-src 'unsafe-inline'; font-src data: http: https:;">
+    <base target="_blank">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            color: #1E1B4B;
+            font: 15px/1.72 "Nunito", "PingFang SC", "Noto Sans SC", sans-serif;
+        }
+        * {
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+        img, table {
+            max-width: 100%;
+        }
+        table {
+            border-collapse: collapse;
+        }
+        pre {
+            white-space: pre-wrap;
+        }
+        a {
+            color: #4F46E5;
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>${sanitizedHtml}</body>
+</html>`;
+    }
+
+    function resizeMailFrame(frame) {
+        if (!frame) {
+            return;
+        }
+        try {
+            const doc = frame.contentDocument;
+            if (!doc) {
+                return;
+            }
+            const body = doc.body;
+            const root = doc.documentElement;
+            const nextHeight = Math.max(
+                body ? body.scrollHeight : 0,
+                body ? body.offsetHeight : 0,
+                root ? root.scrollHeight : 0,
+                root ? root.offsetHeight : 0,
+                220
+            );
+            frame.style.height = `${nextHeight}px`;
+        } catch (error) {
+            frame.style.height = "220px";
+        }
+    }
+
+    const mailSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
+
+    function renderEmpty(message) {
+        mailList.innerHTML = `
+            <article class="empty-state">
+                <div class="empty-state-icon">${mailSvg}</div>
+                <h2>还没有监听到新邮件</h2>
+                <p>${escapeHtml(message)}</p>
+            </article>
+        `;
+    }
+
+    function renderCard(item, index) {
+        const key = mailKey(item);
+        const expanded = expandedMailKeys.has(key);
+        const bodyId = `mail-body-${index}`;
+        const safePreview = escapeHtml(item.preview || "(no text content)");
+        const bodyMarkup = hasHtmlBody(item)
+            ? `<iframe class="mail-body-frame" title="邮件正文" sandbox="allow-same-origin" loading="lazy" referrerpolicy="no-referrer"></iframe>`
+            : `<div class="mail-body-text">${escapeHtml(normalizedBody(item) || "(no text content)")}</div>`;
+        const copySvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
+        const checkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+        const copyBtnMarkup = `
+            <button type="button" class="mail-copy-btn" data-mail-copy data-check-svg="${escapeHtml(checkSvg)}" data-copy-svg="${escapeHtml(copySvg)}" title="复制发件人地址与邮件正文">
+                ${copySvg} 复制邮件
+            </button>`;
+        const bodyToggleMarkup = hasBody(item)
+            ? `
+                    <span class="mail-body-kind">${bodyKindLabel(item)}</span>
+                    <button
+                        type="button"
+                        class="mail-body-toggle"
+                        data-mail-toggle
+                        aria-controls="${bodyId}"
+                        aria-expanded="${expanded ? "true" : "false"}"
+                    >${toggleLabel(item, expanded)}</button>
+            `
+            : "";
+        const actionMarkup = `
+                <div class="mail-actions">
+                    ${bodyToggleMarkup}
+                    ${copyBtnMarkup}
+                </div>
+            `;
+
+        return `
+            <article class="mail-card" data-mail-key="${escapeHtml(key)}" style="animation-delay: ${index * 40}ms">
+                <div class="mail-main">
+                    <div class="mail-topline">
+                        <span class="mail-account">${escapeHtml(item.account || "(unknown inbox)")}</span>
+                        <span class="mail-from">发件人 ${escapeHtml(item.from || "(unknown sender)")}</span>
+                    </div>
+                    <h2 class="mail-subject">${escapeHtml(item.subject || "(no subject)")}</h2>
+                    <div class="mail-preview">
+                        <span class="mail-preview-label">摘要</span>
+                        <div>${safePreview}</div>
+                    </div>
+                    ${actionMarkup}
+                    <section id="${bodyId}" class="mail-body-panel" data-mail-body ${expanded ? "" : "hidden"}>
+                        <div class="mail-body-surface">
+                            ${bodyMarkup}
+                        </div>
+                    </section>
+                </div>
+                <time class="mail-time" datetime="${escapeHtml(item.receivedAt || "")}">${escapeHtml(formatTime(item.receivedAt))}</time>
+            </article>
+        `;
+    }
+
+    function syncExpandedKeys(items) {
+        const validKeys = new Set(items.map(mailKey));
+        for (const key of Array.from(expandedMailKeys)) {
+            if (!validKeys.has(key)) {
+                expandedMailKeys.delete(key);
+            }
+        }
+    }
+
+    function applyExpandedState(card, item, expanded) {
+        const panel = card.querySelector("[data-mail-body]");
+        const button = card.querySelector("[data-mail-toggle]");
+        if (!panel || !button) {
+            return;
+        }
+
+        panel.hidden = !expanded;
+        button.setAttribute("aria-expanded", expanded ? "true" : "false");
+        button.textContent = toggleLabel(item, expanded);
+
+        if (!expanded || !hasHtmlBody(item)) {
+            return;
+        }
+
+        const frame = card.querySelector(".mail-body-frame");
+        if (!frame) {
+            return;
+        }
+
+        const expectedMarkup = buildFrameDocument(item.sanitizedHtml);
+        if (frame.dataset.loadedMarkup !== expectedMarkup) {
+            frame.dataset.loadedMarkup = expectedMarkup;
+            frame.addEventListener("load", () => resizeMailFrame(frame), {once: true});
+            frame.srcdoc = expectedMarkup;
+        } else {
+            resizeMailFrame(frame);
+        }
+    }
+
+    function hydrateCards(items) {
+        const itemMap = new Map(items.map((item) => [mailKey(item), item]));
+        for (const card of mailList.querySelectorAll(".mail-card")) {
+            const key = card.dataset.mailKey || "";
+            const item = itemMap.get(key);
+            if (!item) {
+                continue;
+            }
+
+            const button = card.querySelector("[data-mail-toggle]");
+            if (button) {
+                button.addEventListener("click", () => {
+                    const expanded = !expandedMailKeys.has(key);
+                    if (expanded) {
+                        expandedMailKeys.add(key);
+                    } else {
+                        expandedMailKeys.delete(key);
+                    }
+                    applyExpandedState(card, item, expanded);
+                });
+            }
+
+            applyExpandedState(card, item, expandedMailKeys.has(key));
+
+            const copyBtn = card.querySelector("[data-mail-copy]");
+            if (copyBtn) {
+                copyBtn.addEventListener("click", () => copyMailContent(copyBtn, item));
+            }
+        }
+    }
+
+    function getPlainTextBody(item) {
+        if (hasHtmlBody(item)) {
+            const tmp = document.createElement("div");
+            tmp.innerHTML = item.sanitizedHtml;
+            return tmp.textContent || tmp.innerText || "";
+        }
+        return normalizedBody(item);
+    }
+
+    async function copyMailContent(btn, item) {
+        const fromAddr = item.from || "(unknown sender)";
+        const bodyText = getPlainTextBody(item);
+        const textToCopy = `发件人: ${fromAddr}\n\n${bodyText}`;
+
+        try {
+            await navigator.clipboard.writeText(textToCopy);
+            const origInner = btn.innerHTML;
+            btn.innerHTML = `${btn.dataset.checkSvg} 已复制`;
+            btn.classList.add("mail-copy-btn--ok");
+            setTimeout(() => {
+                btn.innerHTML = `${btn.dataset.copySvg} 复制邮件`;
+                btn.classList.remove("mail-copy-btn--ok");
+            }, 1800);
+        } catch (e) {
+            const ta = document.createElement("textarea");
+            ta.value = textToCopy;
+            ta.style.cssText = "position:fixed;left:-9999px;top:-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            const origInner = btn.innerHTML;
+            btn.innerHTML = `${btn.dataset.checkSvg} 已复制`;
+            btn.classList.add("mail-copy-btn--ok");
+            setTimeout(() => {
+                btn.innerHTML = `${btn.dataset.copySvg} 复制邮件`;
+                btn.classList.remove("mail-copy-btn--ok");
+            }, 1800);
+        }
+    }
+
+    function render(items) {
+        if (!Array.isArray(items) || items.length === 0) {
+            renderEmpty("服务已启动，但目前没有新的到达邮件。保持页面开启，新的邮件会在下一次轮询后出现。");
+            return;
+        }
+
+        syncExpandedKeys(items);
+        mailList.innerHTML = items.map((item, index) => renderCard(item, index)).join("");
+        hydrateCards(items);
+    }
+
+    async function loadRecentMail() {
+        try {
+            const response = await fetch("/api/mail/recent", {
+                cache: "no-store",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const items = await response.json();
+            render(items);
+            lastUpdated.textContent = formatTime(new Date().toISOString());
+        } catch (error) {
+            if (!mailList.innerHTML.trim()) {
+                renderEmpty("看板暂时无法从服务端拉取最近邮件，请稍后自动重试。");
+            }
+            lastUpdated.textContent = "刷新失败，等待重试";
+        }
+    }
+
+    window.addEventListener("resize", () => {
+        for (const frame of document.querySelectorAll(".mail-body-frame")) {
+            resizeMailFrame(frame);
+        }
+    });
+
+    /* ── Polling control ── */
+    const pollBtn5s = document.getElementById("poll-5s");
+    const pollBtn10s = document.getElementById("poll-10s");
+    const pollBtnOff = document.getElementById("poll-off");
+    const pollStatus = document.getElementById("poll-status");
+    const pollPulse = document.getElementById("poll-pulse");
+    const pollIntervalLabel = document.getElementById("poll-interval-label");
+    let pollTimerId = null;
+    let currentPollMs = 5000;
+
+    function setPollButtons(activeId) {
+        for (const btn of [pollBtn5s, pollBtn10s, pollBtnOff]) {
+            btn.setAttribute("aria-pressed", btn.id === activeId ? "true" : "false");
+        }
+    }
+
+    function startPolling(ms) {
+        stopPolling();
+        currentPollMs = ms;
+        pollTimerId = window.setInterval(loadRecentMail, ms);
+        pollStatus.textContent = "轮询中";
+        pollStatus.className = "poll-status poll-status--on";
+        pollPulse.style.display = "";
+        pollIntervalLabel.textContent = `每 ${ms / 1000} 秒同步一次`;
+    }
+
+    function stopPolling() {
+        if (pollTimerId !== null) {
+            window.clearInterval(pollTimerId);
+            pollTimerId = null;
+        }
+    }
+
+    pollBtn5s.addEventListener("click", () => {
+        setPollButtons("poll-5s");
+        startPolling(5000);
+        loadRecentMail();
+    });
+
+    pollBtn10s.addEventListener("click", () => {
+        setPollButtons("poll-10s");
+        startPolling(10000);
+        loadRecentMail();
+    });
+
+    pollBtnOff.addEventListener("click", () => {
+        setPollButtons("poll-off");
+        stopPolling();
+        pollStatus.textContent = "已暂停";
+        pollStatus.className = "poll-status poll-status--off";
+        pollPulse.style.display = "none";
+        pollIntervalLabel.textContent = "已暂停";
+    });
+
+    loadRecentMail();
+    startPolling(5000);
+</script>
+</body>
+</html>
